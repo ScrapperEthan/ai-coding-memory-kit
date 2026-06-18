@@ -12,7 +12,8 @@
 | `copilot-instructions-template.md` | 复制到你 repo `.github/` 的模板 |
 | `02-实验总结-模板.md` | 每人复制填写的实验总结模板 |
 | `03-求助Copilot-参考Prompt.md` | 不会写总结时发给 AI 的 Prompt |
-| `MERGE-GUIDE.md` | ★ 给 opencode 的合并任务说明 |
+| `MERGE-GUIDE.md` | ★ 给 opencode 的任务:合并大家的实验总结成团队基线 |
+| `GENERATE-SDK-INSTRUCTIONS.md` | ★ 给 opencode 的任务:读一个 SDK / 共享库,生成它的使用规范 |
 | `AGENTS.md` | opencode 进仓库自动读取的指引 |
 | `summaries/` | 把收上来的实验总结放这里(含一份示例) |
 | `output/` | 合并产物(opencode 生成) |
@@ -29,6 +30,9 @@
 把下面这句发给 opencode(具体命令以你们的 opencode 版本为准):
 
 > 请阅读本仓库的 `MERGE-GUIDE.md`,并按其中说明,合并 `summaries/` 下所有实验总结,产出 `output/` 下的基线和报告。
+
+### C. 用 opencode 从一个 SDK / 共享库生成使用规范
+团队有一个共享库(异常处理、统一返回、字段校验……),想让其他项目的 Copilot 知道"它提供了什么、怎么用"。把 `GENERATE-SDK-INSTRUCTIONS.md` + 目标 SDK 仓库一起交给 opencode,填好文末的「待确认问题」,它会产出该 SDK 的 `copilot-instructions.md`(使用规范)+ `SDK-assessment.md`(评估报告)。
 
 ## 红线
 
