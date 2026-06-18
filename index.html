@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>让 Copilot 变聪明 · 团队 AI 使用分享</title>
+<style>
+  :root{
+    --bg:#ffffff; --surface:#f7f7f5; --surface2:#f0f0ee;
+    --text:#1a1a1a; --muted:#6b6b6b; --faint:#9a9a96;
+    --border:#e5e5e2;
+    --blue:#2563eb; --blue-bg:#eff6ff; --blue-text:#1e40af;
+    --green:#15803d; --green-bg:#f0fdf4; --green-border:#86efac;
+    --red:#b91c1c; --red-bg:#fef2f2; --red-border:#fca5a5;
+    --mono:"SF Mono","Cascadia Code","Consolas","Microsoft YaHei",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--text);background:var(--surface);line-height:1.7;-webkit-font-smoothing:antialiased}
+  .app{display:flex;min-height:100vh}
+  /* sidebar */
+  .nav{width:230px;flex:none;background:var(--bg);border-right:1px solid var(--border);padding:24px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+  .brand{font-size:14px;font-weight:600;letter-spacing:.02em;margin-bottom:4px}
+  .brand small{display:block;font-size:12px;font-weight:400;color:var(--faint);margin-top:2px}
+  .navlist{margin-top:24px;flex:1}
+  .navitem{display:flex;gap:10px;align-items:baseline;padding:9px 12px;border-radius:8px;cursor:pointer;color:var(--muted);font-size:14px;margin-bottom:2px}
+  .navitem:hover{background:var(--surface)}
+  .navitem.on{background:var(--blue-bg);color:var(--blue-text);font-weight:500}
+  .navitem .k{font-size:12px;color:var(--faint);min-width:14px}
+  .navitem.on .k{color:var(--blue)}
+  .navfoot{font-size:11.5px;color:var(--faint);border-top:1px solid var(--border);padding-top:12px}
+  /* main */
+  .main{flex:1;display:flex;flex-direction:column;min-width:0}
+  .stage{flex:1;display:flex;justify-content:center;padding:48px 56px;overflow:auto}
+  .slide{max-width:860px;width:100%;display:none}
+  .slide.on{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .eyebrow{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);font-weight:600;margin-bottom:14px}
+  h1{font-size:34px;font-weight:600;line-height:1.25;letter-spacing:-.01em;margin-bottom:14px}
+  h2{font-size:24px;font-weight:600;margin-bottom:10px}
+  h3{font-size:16px;font-weight:600;margin-bottom:6px}
+  .lead{font-size:18px;color:var(--muted);max-width:640px}
+  p{margin-bottom:12px}
+  .hl{color:var(--blue);font-weight:600}
+  /* bar nav */
+  .bar{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);background:var(--bg);padding:12px 56px}
+  .btn{font-family:inherit;font-size:14px;padding:8px 18px;border:1px solid var(--border);background:var(--bg);border-radius:8px;cursor:pointer;color:var(--text)}
+  .btn:hover{background:var(--surface)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn.primary{background:var(--text);color:#fff;border-color:var(--text)}
+  .dots{display:flex;gap:7px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--border);cursor:pointer}
+  .dot.on{background:var(--blue)}
+  /* factor cards */
+  .factors{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px}
+  .fcard{border:1px solid var(--border);border-radius:12px;padding:16px 14px;background:var(--bg);cursor:pointer;transition:.15s}
+  .fcard:hover{border-color:var(--blue)}
+  .fcard.locked{background:var(--surface);cursor:default;opacity:.75}
+  .fcard.locked:hover{border-color:var(--border)}
+  .fcard .ic{font-size:13px;font-weight:600;color:var(--blue);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+  .fcard.locked .ic{color:var(--faint)}
+  .fcard .ft{font-size:15px;font-weight:600;margin-bottom:2px}
+  .fcard .fsub{font-size:11.5px;color:var(--blue);margin-bottom:7px}
+  .fcard.locked .fsub{color:var(--faint)}
+  .fcard .fd{font-size:12.5px;color:var(--muted);line-height:1.5}
+  .hint{font-size:13px;color:var(--faint);margin:24px 0 10px}
+  .reveal{margin-top:10px;background:var(--blue-bg);border:1px solid #bfdbfe;border-radius:12px;padding:16px 20px;font-size:14.5px;line-height:1.7}
+  .ex{display:block;margin-top:10px;font-size:13.5px;color:var(--blue-text);background:#fff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 12px}
+  .punch{margin-top:18px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px;font-size:15px}
+  /* compare */
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .col{border:1px solid var(--border);border-radius:12px;padding:18px 20px;background:var(--bg)}
+  .col.strong{border-color:var(--blue);background:var(--blue-bg)}
+  .col h3{display:flex;align-items:center;gap:8px}
+  .col ul{list-style:none;margin-top:10px}
+  .col li{font-size:14px;padding:6px 0;padding-left:20px;position:relative;color:#333}
+  .col li::before{content:"";position:absolute;left:0;top:13px;width:6px;height:6px;border-radius:50%;background:var(--faint)}
+  .col.strong li::before{background:var(--blue)}
+  .takeaway{margin-top:22px;font-size:15px;background:var(--surface);border-left:3px solid var(--blue);padding:12px 18px;border-radius:0 8px 8px 0}
+  /* demo */
+  .demo-tabs{display:flex;gap:8px;margin:18px 0 16px;flex-wrap:wrap}
+  .tab{font-size:13.5px;padding:7px 14px;border:1px solid var(--border);background:var(--bg);border-radius:20px;cursor:pointer;color:var(--muted)}
+  .tab.on{background:var(--text);color:#fff;border-color:var(--text)}
+  .toggle-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+  .seg button{font-family:inherit;border:none;background:transparent;padding:8px 18px;font-size:14px;cursor:pointer;color:var(--muted)}
+  .seg button.on{background:var(--blue);color:#fff;font-weight:500}
+  .grid2{display:grid;grid-template-columns:1fr 1.1fr;gap:14px}
+  .panel{border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:var(--bg)}
+  .panel .cap{font-size:11.5px;color:var(--faint);margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em}
+  .rule{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;padding:6px 0}
+  .rule .chk{color:var(--green);font-weight:700;flex:none}
+  .empty{color:var(--faint);font-size:13px;text-align:center;padding:24px 0}
+  .codeln{font-family:var(--mono);font-size:13px;line-height:1.65;padding:1px 9px;white-space:pre-wrap;border-left:3px solid transparent}
+  .codeln.bad{background:var(--red-bg);border-left-color:var(--red)}
+  .codeln.good{background:var(--green-bg);border-left-color:var(--green)}
+  .metric{display:flex;align-items:center;gap:12px;margin-top:14px;border-radius:10px;padding:11px 16px;font-size:14px}
+  .metric.bad{background:var(--red-bg);color:var(--red)}
+  .metric.good{background:var(--green-bg);color:var(--green)}
+  .metric b{font-weight:600}
+  /* slide3 分步揭示 */
+  .prompt-bar{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:10px;padding:10px 14px;margin-bottom:12px}
+  .pb-label{font-size:13px;color:var(--muted)}
+  .pb-text{font-size:14px;font-weight:600}
+  .pb-tag{margin-left:auto;font-size:12.5px;font-weight:600}
+  .pb-tag.bad{color:var(--red)}
+  .pb-tag.good{color:var(--green)}
+  .codecard{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 6px}
+  .pi{display:flex;gap:10px;align-items:flex-start;padding:9px 13px;border-radius:8px;margin-top:8px;font-size:13.5px}
+  .pi.r{background:var(--red-bg);color:var(--red)}
+  .pi.g{background:var(--green-bg);color:var(--green)}
+  .pi .x{font-weight:700;flex:none;font-size:15px;line-height:1.4}
+  .pi small{display:block;font-size:12.5px;margin-top:2px;opacity:.85}
+  .s3metric{display:flex;align-items:center;gap:10px;margin-top:14px;border-radius:10px;padding:11px 16px;background:var(--surface)}
+  .s3count{font-size:19px;font-weight:600;color:var(--red)}
+  .s3banner{font-size:13px;color:var(--faint);margin-left:4px}
+  .s3btns{display:flex;gap:10px;margin-top:16px}
+  /* slide7 收集 */
+  .collect-std{background:var(--blue-bg);border:1px solid #bfdbfe;border-radius:12px;padding:14px 18px;font-size:15px;margin:18px 0 8px}
+  .blabel{font-size:11.5px;color:var(--faint);letter-spacing:.04em;margin-top:12px}
+  .bex{font-size:13.5px;color:var(--text);margin-top:3px;line-height:1.55}
+  .ffields{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+  .ffield{background:var(--surface);border-radius:10px;padding:12px 14px}
+  .ffield .fn{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;margin-bottom:8px}
+  .ffield .ft2{font-size:14px;font-weight:600;margin-bottom:3px}
+  .ffield .fdesc{font-size:12.5px;color:var(--muted)}
+  .warn{display:block;margin-top:5px;font-size:11.5px;color:var(--red);font-weight:600}
+  .dont{background:var(--red-bg);border-radius:10px;padding:12px 16px;margin-top:16px;font-size:13.5px;color:var(--red)}
+  .dont b{display:block;margin-bottom:5px}
+  .dont span{display:inline-block;margin-right:18px}
+  /* code file */
+  .file{border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-top:18px;background:var(--bg)}
+  .file .fh{background:var(--surface);border-bottom:1px solid var(--border);padding:9px 16px;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+  .file pre{padding:16px 18px;font-family:var(--mono);font-size:13px;line-height:1.7;overflow:auto;white-space:pre-wrap}
+  .cm{color:var(--faint)}
+  .sect{color:var(--blue);font-weight:600}
+  /* steps */
+  .steps{margin-top:26px}
+  .step{display:flex;gap:16px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--border)}
+  .step:last-child{border-bottom:none}
+  .step .n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px}
+  .step .st{font-size:16px;font-weight:600;margin-bottom:2px}
+  .step .sd{font-size:14px;color:var(--muted)}
+  /* roadmap */
+  .road{margin-top:26px}
+  .phase{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--border)}
+  .phase .tag{flex:none;width:90px;font-size:13px;font-weight:600;color:var(--blue)}
+  .phase.future .tag{color:var(--faint)}
+  .phase .pt{font-size:15px;font-weight:600;margin-bottom:2px}
+  .phase .pd{font-size:13.5px;color:var(--muted)}
+  .phase.now{background:var(--blue-bg);border-radius:10px;padding:14px 16px;border-bottom:none}
+  .note{margin-top:18px;font-size:13px;color:var(--faint)}
+  @media(max-width:880px){
+    .nav{display:none}.factors{grid-template-columns:1fr 1fr}.grid2,.cmp{grid-template-columns:1fr}
+    .stage{padding:32px 24px}.bar{padding:12px 24px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="nav">
+    <div class="brand">让 Copilot 变聪明<small>团队 AI 使用分享</small></div>
+    <div class="navlist" id="navlist"></div>
+    <div class="navfoot">← → 翻页 · 点左侧跳转<br>data messaging team</div>
+  </aside>
+
+  <div class="main">
+    <div class="stage" id="stage">
+
+      <!-- 1 -->
+      <section class="slide on">
+        <div class="eyebrow">为什么有差距</div>
+        <h1>同一个 Copilot,有人用得飞快,有人天天返工——<br>差的不是 AI,是用法。</h1>
+        <p class="lead">把 AI 想成一个<b style="color:var(--text)">绝顶聪明、但今天刚入职第一天的新人</b>:脑子好使,可它对我们团队、我们的代码一无所知。它帮不帮得上,全看你<b style="color:var(--text)">喂给它什么、怎么带它</b>。下面这四件事,决定它是帮手还是累赘。</p>
+        <div class="hint">↓ 点带 + 的卡片,看每件事到底怎么"补"(配具体例子)</div>
+        <div class="factors" id="factors"></div>
+        <div class="reveal" id="reveal">点上面任意一张"你能补"的卡片,这里会给出具体例子。</div>
+        <div class="punch"><b>顶级工具(Claude Code)= 自动挡</b>:自动替你做了后三件。<b>Copilot = 手动挡</b>:一样能到,但要你手动做。<span class="hl">今天就教你手动怎么做。</span></div>
+      </section>
+
+      <!-- 2 -->
+      <section class="slide">
+        <div class="eyebrow">两类工具</div>
+        <h2>"自动补全" 和 "Agent" 是两种东西</h2>
+        <p class="lead">同事常把它当品牌之争,其实差在<span class="hl">能看到多少上下文</span>和<span class="hl">能不能自己跑一遍</span>。</p>
+        <div class="cmp">
+          <div class="col">
+            <h3>经典补全(灰字)</h3>
+            <ul>
+              <li>只看当前文件 + 邻近几个标签</li>
+              <li>给个建议就停,不会自己验证</li>
+              <li>不知道团队规矩,只能靠通用知识猜</li>
+            </ul>
+          </div>
+          <div class="col strong">
+            <h3>Agent(opencode / Claude Code 等)</h3>
+            <ul>
+              <li>自己决定去读哪些相关文件</li>
+              <li>改→跑→看报错→再改,能闭环</li>
+              <li>会读项目记忆,"猜得到你在想什么"</li>
+            </ul>
+          </div>
+        </div>
+        <div class="takeaway">所以"让 Copilot 更强"= 手动把后两件事补上:<span class="hl">主动喂上下文</span> + <span class="hl">把团队记忆写成它能自动读的文件</span>。下一页现场看效果。</div>
+      </section>
+
+      <!-- 3 -->
+      <section class="slide">
+        <div class="eyebrow">现场证明</div>
+        <h2>同一句话,加一个文件,返工 5 处 → 0 处</h2>
+        <p class="lead" style="font-size:16px;margin-bottom:18px">点"标出下一个问题",边讲边数;数到 5,再点"加上文件,重问一次",看它一次过。</p>
+        <div class="prompt-bar">
+          <span class="pb-label">需求</span>
+          <span class="pb-text">「写一段记录用户登录的日志」</span>
+          <span id="memtag" class="pb-tag bad">✕ 未加团队规矩</span>
+        </div>
+        <div class="codecard"><div id="s3code"></div></div>
+        <div id="s3list" style="margin-top:8px"></div>
+        <div class="s3metric" id="s3metric">
+          <span style="font-size:13.5px;color:var(--muted)">返工:</span>
+          <span id="s3count" class="s3count">0 处</span>
+          <span id="s3banner" class="s3banner"></span>
+        </div>
+        <div class="s3btns">
+          <button class="btn primary" id="s3main" onclick="s3next()"></button>
+          <button class="btn" onclick="s3reset()">↻ 重来</button>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="slide">
+        <div class="eyebrow">怎么做到的</div>
+        <h2>就是这一个文件:<code>.github/copilot-instructions.md</code></h2>
+        <p class="lead">放在仓库里,Copilot 每次会自动读它。把"你手动改过 100 遍的规矩"写进去,就这么简单。</p>
+        <div class="file">
+          <div class="fh">.github/copilot-instructions.md</div>
+          <pre><span class="cm"># 项目说明(Copilot 自动加载)</span>
+
+<span class="sect">## 必须遵守(Do)</span>
+- 日志统一用 Logger,禁止 System.out / printStackTrace
+- userId、手机号、卡号等敏感字段必须脱敏:mask(xxx)
+- 关键日志带 traceId(MDC.get("traceId"))
+- 金额一律 BigDecimal,禁止 double / float
+- 异常统一抛 BizException(code),code 取自 ErrorCodes
+
+<span class="sect">## 禁止(Don't)</span>
+- 不要擅自引入新依赖,先问
+- 密钥/连接串从 ConfigCenter 取,禁止写进代码</pre>
+        </div>
+        <div class="note">完整模板见同目录 <code>copilot-instructions-template.md</code>,改几个真实类名就能用。</div>
+      </section>
+
+      <!-- 5 -->
+      <section class="slide">
+        <div class="eyebrow">现在就能做</div>
+        <h2>周一三步,亲手验证一次</h2>
+        <div class="steps">
+          <div class="step"><div class="n">1</div><div><div class="st">建文件</div><div class="sd">给你最熟的一个 repo 加 <code>.github/copilot-instructions.md</code></div></div></div>
+          <div class="step"><div class="n">2</div><div><div class="st">写规矩</div><div class="sd">把你手动改到烦的几条写进去(用 Logger、要脱敏、金额用 BigDecimal……)</div></div></div>
+          <div class="step"><div class="n">3</div><div><div class="st">对照跑</div><div class="sd">同一个 prompt,移走文件问一次、放回再问一次,亲眼看它从 <span style="color:var(--red);font-weight:600">5 处</span> 变 <span style="color:var(--green);font-weight:600">0 处</span></div></div></div>
+        </div>
+        <div class="takeaway" style="margin-top:28px">越用越聪明:每次发现"AI 又犯同一个错",就往文件里加一条。它会从通用助手,慢慢变成<span class="hl">懂我们团队的私人助手</span>。</div>
+      </section>
+
+      <!-- 6 -->
+      <section class="slide">
+        <div class="eyebrow">往后看</div>
+        <h2>从一个文件,到部门的 AI 资产</h2>
+        <div class="road">
+          <div class="phase now"><div class="tag">现在</div><div><div class="pt">① 一个 repo 证明种子有用</div><div class="pd">建文件 + 跑通 A/B 对照,拿到"5 处→0 处"的证据</div></div></div>
+          <div class="phase"><div class="tag">本周</div><div><div class="pt">② 推广到各自的项目</div><div class="pd">每人给自己的 repo 建一份,前后端用 applyTo 路径隔离</div></div></div>
+          <div class="phase future"><div class="tag">之后</div><div><div class="pt">③ 团队共享记忆(报文 / 术语 / 规范)</div><div class="pd">进 Git、走评审,一个人踩的坑变成全员 AI 的背景知识</div></div></div>
+          <div class="phase future"><div class="tag">未来</div><div><div class="pt">④ 内部 AI 平台:自动注入 + 检索这份记忆</div><div class="pd">网关每次自动喂、按需检索;新人导入即拥有团队经验</div></div></div>
+        </div>
+        <div class="note">关键顺序:别一上来搭平台。先用一个 repo 证明有用,别人才愿意用,平台才有意义。</div>
+      </section>
+
+      <!-- 7 -->
+      <section class="slide">
+        <div class="eyebrow">现在轮到你们</div>
+        <h2>给我一个"AI 老搞不定"的真实例子——我回去验证,下次带结果回来</h2>
+        <div class="collect-std"><b>只收一种:</b>一件 AI 现在做得不对、而原因是它<b>不知道我们团队的某条规矩或某点背景</b>。(这种我保证能修给你看)</div>
+        <div class="cmp" style="margin-top:8px">
+          <div class="col">
+            <h3>A · 你重复手改的活</h3>
+            <div class="bex" style="color:var(--muted)">标准:每次都得手动改成"我们的写法"</div>
+            <div class="blabel">专业例子</div>
+            <div class="bex">每建一个接口,都要手动把返回包成统一 <code>Result&lt;T&gt;</code>、补参数校验、加埋点</div>
+            <div class="blabel">通俗例子</div>
+            <div class="bex">AI 写的日志,我每次都得把 System.out 换成我们的 Logger、再把手机号打码</div>
+          </div>
+          <div class="col">
+            <h3>B · AI 老犯的同一个错</h3>
+            <div class="bex" style="color:var(--muted)">标准:语法没错,但不符合我们规矩</div>
+            <div class="blabel">专业例子</div>
+            <div class="bex">算金额它总用 double,我们必须 BigDecimal;或它自造报文字段名,对不上 schema</div>
+            <div class="blabel">通俗例子</div>
+            <div class="bex">它写注释爱用英文,我们要中文;命名不按我们的规范</div>
+          </div>
+        </div>
+        <div class="blabel" style="margin-top:20px">交的时候填 3 格(这样我才能复现)</div>
+        <div class="ffields">
+          <div class="ffield"><div class="fn">1</div><div class="ft2">想让 AI 干什么</div><div class="fdesc">一句话描述</div></div>
+          <div class="ffield"><div class="fn">2</div><div class="ft2">它现在给你的</div><div class="fdesc">粘一小段代码<span class="warn">⚠ 必须脱敏,别带真实数据/密钥</span></div></div>
+          <div class="ffield"><div class="fn">3</div><div class="ft2">你们的规矩是什么</div><div class="fdesc">你期望它怎么写</div></div>
+        </div>
+        <div class="dont"><b>这三种先别交(收了也没法用):</b><span>✕ 太泛("AI 不好用")</span><span>✕ 要真实数据才能复现的</span><span>✕ 得靠更强模型才能解的难题</span></div>
+      </section>
+
+    </div>
+
+    <div class="bar">
+      <button class="btn" id="prev" onclick="go(cur-1)">← 上一页</button>
+      <div class="dots" id="dots"></div>
+      <button class="btn primary" id="next" onclick="go(cur+1)">下一页 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- 章节导航 ---------- */
+var titles=["总纲 · 差距在脚手架","两类工具 · 补全 vs Agent","现场证明 · 5 → 0","动手 · 写一个文件","周一三步","路线图","收集 · 给我真实例子"];
+var slides=document.querySelectorAll('.slide');
+var cur=0;
+var nav=document.getElementById('navlist'),dots=document.getElementById('dots');
+titles.forEach(function(t,i){
+  var d=document.createElement('div');d.className='navitem'+(i===0?' on':'');
+  d.innerHTML='<span class="k">'+(i+1)+'</span><span>'+t+'</span>';
+  d.onclick=function(){go(i)};nav.appendChild(d);
+  var dot=document.createElement('div');dot.className='dot'+(i===0?' on':'');dot.onclick=function(){go(i)};dots.appendChild(dot);
+});
+function go(i){
+  if(i<0||i>=slides.length)return;cur=i;
+  slides.forEach(function(s,j){s.classList.toggle('on',j===i)});
+  document.querySelectorAll('.navitem').forEach(function(n,j){n.classList.toggle('on',j===i)});
+  document.querySelectorAll('.dot').forEach(function(n,j){n.classList.toggle('on',j===i)});
+  document.getElementById('prev').disabled=(i===0);
+  document.getElementById('next').disabled=(i===slides.length-1);
+  document.getElementById('stage').scrollTop=0;
+}
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);
+});
+
+/* ---------- 第1页:四要素卡片 ---------- */
+var FACTORS=[
+  {t:"模型能力",sub:"= 新人的智商",d:"已经够聪明,但内网只能用批准的,这项改不了。",locked:true,more:""},
+  {t:"上下文",sub:"= 你给它看了多少",d:"只给一页,它就瞎猜;给齐了,才写得准。",locked:false,
+   more:"<b>上下文 = 你给它看了多少。</b><br>只让它看一个方法,它不知道别的地方怎么调用,很容易写错。把<b>调用它的代码、相关接口、单元测试</b>也一起贴给它,它立刻看懂全局。<span class='ex'>❌ 让它盲人摸象 &nbsp;→&nbsp; ✅ 提问前用 @workspace / #file 把相关文件喂给它</span>"},
+  {t:"行动闭环",sub:"= 写完让不让它自测",d:"不验证就交一堆 bug;能跑一遍才靠谱。",locked:false,
+   more:"<b>行动闭环 = 它写完能不能自己验证。</b><br>它写完代码,你把运行出来的<b>报错原文</b>贴回去,它就能自己定位、自己改对。普通补全没有「手」、跑不了代码 —— 所以你来当它的手:跑一遍,把结果还给它。<span class='ex'>❌ 一次写完就交差 &nbsp;→&nbsp; ✅ 把报错贴回去,让它自己改第二版</span>"},
+  {t:"记忆",sub:"= 有没有告诉它团队规矩",d:"不说,它就用最通用的写法;说了,它就照我们的来。",locked:false,
+   more:"<b>记忆 = 它知不知道我们团队的规矩。</b><br>不告诉它,它默认用最通用的写法(比如用 System.out 打日志、用 double 存金额)。把「日志要脱敏、要用我们的 Logger」写进<b>一个文件</b>,它以后每次都照做。<span class='ex'>← 这就是今天的主角:<b>.github/copilot-instructions.md</b></span>"}
+];
+var fc=document.getElementById('factors'),rev=document.getElementById('reveal');
+FACTORS.forEach(function(f,i){
+  var c=document.createElement('div');c.className='fcard'+(f.locked?' locked':'');
+  c.innerHTML='<div class="ic"><span>'+(f.locked?'锁定 · 改不了':'你能补')+'</span><span>'+(f.locked?'🔒':'+')+'</span></div><div class="ft">'+f.t+'</div><div class="fsub">'+f.sub+'</div><div class="fd">'+f.d+'</div>';
+  if(!f.locked){c.onclick=function(){rev.innerHTML=f.more}}
+  fc.appendChild(c);
+});
+
+/* ---------- 第3页:分步揭示演示(日志脱敏) ---------- */
+var S_BAD=[['public void logLogin(String userId, String phone){',''],['    System.out.println("login: " + userId','x'],['        + ", phone=" + phone);','x'],['}','']];
+var S_GOOD=[['public void logLogin(String userId, String phone){',''],['    Logger.info("user login",','g'],['        "userId",  mask(userId),','g'],['        "phone",   mask(phone),','g'],['        "traceId", MDC.get("traceId"));','g'],['}','']];
+var S_PROB=[
+  {b:'用了 System.out.println',w:'进不了日志系统,上线等于没打日志',f:'改用我们的 Logger.info'},
+  {b:'userId 明文打印',w:'敏感信息,应脱敏',f:'mask(userId)'},
+  {b:'phone 明文打印',w:'手机号是个人信息 —— 这是合规事故,真上生产要上报',f:'mask(phone)'},
+  {b:'没有 traceId',w:'线上报障,查不到是哪一笔',f:'带上 MDC.get("traceId")'},
+  {b:'字符串拼接打日志',w:'不便检索、性能也差',f:'改成结构化 key-value'}
+];
+var sStep=0,sFixed=false;
+function sEsc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function sCode(ls){document.getElementById('s3code').innerHTML=ls.map(function(l){var c=(l[1]==='x'&&sStep>0)?'codeln bad':(l[1]==='g'?'codeln good':'codeln');return '<div class="'+c+'">'+sEsc(l[0])+'</div>'}).join('')}
+function sRender(){
+  var main=document.getElementById('s3main'),tag=document.getElementById('memtag'),met=document.getElementById('s3metric'),cnt=document.getElementById('s3count'),ban=document.getElementById('s3banner');
+  if(!sFixed){
+    sCode(S_BAD);
+    document.getElementById('s3list').innerHTML=S_PROB.slice(0,sStep).map(function(p){return '<div class="pi r"><span class="x">✕</span><span><b>'+p.b+'</b><small>'+p.w+'</small></span></div>'}).join('');
+    cnt.textContent=sStep+' 处';cnt.style.color='var(--red)';met.style.background='var(--surface)';ban.textContent='';
+    main.textContent=(sStep<5)?('✕ 标出下一个问题 ('+sStep+'/5)'):'＋ 加上 copilot-instructions.md,再问一次';
+  }else{
+    sCode(S_GOOD);
+    document.getElementById('s3list').innerHTML=S_PROB.map(function(p){return '<div class="pi g"><span class="x">✓</span><span><b>'+p.b+'</b><small>已自动修复 → '+p.f+'</small></span></div>'}).join('');
+    cnt.textContent='5 → 0 处';cnt.style.color='var(--green)';met.style.background='var(--green-bg)';
+    ban.innerHTML='<b style="color:var(--green)">同一个 AI,只多了一个文件</b>';
+    tag.textContent='✓ 已加团队规矩';tag.className='pb-tag good';
+    main.textContent='✓ 一次过';
+  }
+}
+function s3next(){if(sFixed)return;if(sStep<5){sStep++;}else{sFixed=true;}sRender();}
+function s3reset(){sStep=0;sFixed=false;var t=document.getElementById('memtag');t.textContent='✕ 未加团队规矩';t.className='pb-tag bad';sRender();}
+sRender();
+go(0);
+</script>
+</body>
+</html>
