@@ -149,6 +149,9 @@
   .phase .pd{font-size:13.5px;color:var(--muted)}
   .phase.now{background:var(--blue-bg);border-radius:10px;padding:14px 16px;border-bottom:none}
   .note{margin-top:18px;font-size:13px;color:var(--faint)}
+  /* 双栏代码对比:等高、窄屏不溢出 */
+  .cmp .codecard{padding:10px 4px}
+  .cmp .codecard .codeln{font-size:11.5px;padding:1px 7px}
   @media(max-width:880px){
     .nav{display:none}.factors{grid-template-columns:1fr 1fr}.grid2,.cmp{grid-template-columns:1fr}
     .stage{padding:32px 24px}.bar{padding:12px 24px}
@@ -174,17 +177,17 @@
         <div class="hint">↓ 点带 + 的卡片,看每件事到底怎么"补"(配具体例子)</div>
         <div class="factors" id="factors"></div>
         <div class="reveal" id="reveal">点上面任意一张"你能补"的卡片,这里会给出具体例子。</div>
-        <div class="punch"><b>顶级工具(Claude Code)= 自动挡</b>:自动替你做了后三件。<b>Copilot = 手动挡</b>:一样能到,但要你手动做。<span class="hl">今天就教你手动怎么做。</span></div>
+        <div class="punch"><b>你能补的后三件,就是"带这个新人"的三件事。</b>今天分两幕:<span class="hl">第一幕 · 记忆</span>——先给他一本团队手册;<span class="hl">第二幕 · 上下文 + 行动闭环</span>——再让他自己上手干(这就是 Agent 模式)。</div>
       </section>
 
       <!-- 2 -->
       <section class="slide">
-        <div class="eyebrow">两类工具</div>
-        <h2>"自动补全" 和 "Agent" 是两种东西</h2>
-        <p class="lead">同事常把它当品牌之争,其实差在<span class="hl">能看到多少上下文</span>和<span class="hl">能不能自己跑一遍</span>。</p>
+        <div class="eyebrow">两种用法,一个工具</div>
+        <h2>不用换工具——你那个 Copilot 自带 Agent 模式</h2>
+        <p class="lead">很多同事以为 Agent 是另一个要单独申请的高级工具。其实<span class="hl">就在 Chat 面板底部那个下拉</span>,从 Ask 切到 Agent——你一直只用了它"补全"的那一半。</p>
         <div class="cmp">
           <div class="col">
-            <h3>经典补全(灰字)</h3>
+            <h3>你现在的用法 · 补全 / Ask</h3>
             <ul>
               <li>只看当前文件 + 邻近几个标签</li>
               <li>给个建议就停,不会自己验证</li>
@@ -192,22 +195,22 @@
             </ul>
           </div>
           <div class="col strong">
-            <h3>Agent(opencode / Claude Code 等)</h3>
+            <h3>同一个 Copilot · Agent 模式</h3>
             <ul>
-              <li>自己决定去读哪些相关文件</li>
-              <li>改→跑→看报错→再改,能闭环</li>
-              <li>会读项目记忆,"猜得到你在想什么"</li>
+              <li>自己决定去翻哪些相关文件</li>
+              <li>改 → 跑命令 → 看报错 → 再改,能闭环</li>
+              <li>自动读项目记忆,尽量按我们的规矩来</li>
             </ul>
           </div>
         </div>
-        <div class="takeaway">所以"让 Copilot 更强"= 手动把后两件事补上:<span class="hl">主动喂上下文</span> + <span class="hl">把团队记忆写成它能自动读的文件</span>。下一页现场看效果。</div>
+        <div class="takeaway">接着上页的比喻:<span class="hl">记忆 = 给新人发一本手册</span>;<span class="hl">Agent = 这个新人不光会写,还会自己翻代码、编译、改错</span>——你从手把手教,变成审稿。<br>——下一页先现场看一眼"记忆"的威力。</div>
       </section>
 
       <!-- 3 -->
       <section class="slide">
-        <div class="eyebrow">现场证明</div>
+        <div class="eyebrow">热身 · 简化教学例</div>
         <h2>同一句话,加一个文件,返工 5 处 → 0 处</h2>
-        <p class="lead" style="font-size:16px;margin-bottom:18px">点"标出下一个问题",边讲边数;数到 5,再点"加上文件,重问一次",看它一次过。</p>
+        <p class="lead" style="font-size:16px;margin-bottom:18px">先用一个简化例子热身(下一页给真实案例)。点"标出下一个问题"边讲边数;数到 5,再点"加上文件,重问一次"。<b>注意:归零的只是写进文件的这几条——没写进去、要判断的,AI 照样会犯。</b></p>
         <div class="prompt-bar">
           <span class="pb-label">需求</span>
           <span class="pb-text">「写一段记录用户登录的日志」</span>
@@ -230,7 +233,7 @@
       <section class="slide">
         <div class="eyebrow">怎么做到的</div>
         <h2>就是这一个文件:<code>.github/copilot-instructions.md</code></h2>
-        <p class="lead">放在仓库里,Copilot 每次会自动读它。把"你手动改过 100 遍的规矩"写进去,就这么简单。</p>
+        <p class="lead">放在仓库根目录,Copilot 在这个仓库的<span class="hl">每次对话 / Agent 请求都会自动带上它</span>(注意:管的是对话和 Agent,不改你打字时的灰字补全)。把"你手动改过 100 遍的规矩"写进去,就这么简单。</p>
         <div class="file">
           <div class="fh">.github/copilot-instructions.md</div>
           <pre><span class="cm"># 项目说明(Copilot 自动加载)</span>
@@ -246,32 +249,204 @@
 - 不要擅自引入新依赖,先问
 - 密钥/连接串从 ConfigCenter 取,禁止写进代码</pre>
         </div>
-        <div class="note">完整模板见同目录 <code>copilot-instructions-template.md</code>,改几个真实类名就能用。</div>
+        <div class="note">完整模板见同目录 <code>copilot-instructions-template.md</code>,改几个真实类名就能用。
+        <br><b>但它是"软约束"不是硬规则:</b>模型大多数情况会照做,文件越长越容易漏守——关键规矩仍要靠 review / CI 兜底,别以为写了就 100% 执行。
+        <br>进阶三句:换工具就在根目录放份 <code>AGENTS.md</code> 当中立记忆(opencode / Codex 会读);前后端别全塞一个文件,用 <code>.github/instructions/backend.instructions.md</code>(<code>applyTo: "service/**"</code>)分区;只对你成立的记忆放个人设置,别进 Git。</div>
       </section>
 
-      <!-- 5 -->
+      <!-- 5 · 真实案例 -->
       <section class="slide">
-        <div class="eyebrow">现在就能做</div>
-        <h2>周一三步,亲手验证一次</h2>
-        <div class="steps">
-          <div class="step"><div class="n">1</div><div><div class="st">建文件</div><div class="sd">给你最熟的一个 repo 加 <code>.github/copilot-instructions.md</code></div></div></div>
-          <div class="step"><div class="n">2</div><div><div class="st">写规矩</div><div class="sd">把你手动改到烦的几条写进去(用 Logger、要脱敏、金额用 BigDecimal……)</div></div></div>
-          <div class="step"><div class="n">3</div><div><div class="st">对照跑</div><div class="sd">同一个 prompt,移走文件问一次、放回再问一次,亲眼看它从 <span style="color:var(--red);font-weight:600">5 处</span> 变 <span style="color:var(--green);font-weight:600">0 处</span></div></div></div>
+        <div class="eyebrow">真实案例 · 同事实测</div>
+        <h2>同一句话,差的是"读不读得懂我们的异常体系"</h2>
+        <p class="lead" style="font-size:15px;margin-bottom:14px">上一页是简化的热身例;这个是同事在<b>真实项目</b>里、用<b>同一句话</b> prompt 跑出来的两版——唯一的差别是仓库里有没有那个 instructions 文件。</p>
+        <div class="prompt-bar">
+          <span class="pb-label">Prompt</span>
+          <span class="pb-text">「把 message 方法里的异常场景补充完整」——同事原话,一字未改</span>
+          <span class="pb-tag good">唯一变量:有没有 instructions</span>
         </div>
-        <div class="takeaway" style="margin-top:28px">越用越聪明:每次发现"AI 又犯同一个错",就往文件里加一条。它会从通用助手,慢慢变成<span class="hl">懂我们团队的私人助手</span>。</div>
+        <div class="cmp" style="margin-top:16px">
+          <div class="col">
+            <h3>❌ B 版 · 仓库没有 instructions</h3>
+            <div class="codecard" style="margin-top:6px">
+              <div class="codeln bad">// 缺 Accept-Language</div>
+              <div class="codeln bad">throw new BusinessException(BERR_2xxxx);</div>
+              <div class="codeln">try { ... 调 service ... }</div>
+              <div class="codeln bad">catch (JsonProcessingException e) { // 序列化</div>
+              <div class="codeln bad">  throw new BusinessException(BERR_2xxxx); // 当业务错</div>
+              <div class="codeln">}</div>
+              <div class="codeln">catch (BusinessException e) { throw e; }</div>
+              <div class="codeln bad">catch (Exception e) {  // 兜底全抓</div>
+              <div class="codeln bad">  throw new BusinessException(BERR_2xxxx);</div>
+              <div class="codeln">}</div>
+            </div>
+            <ul style="list-style:none;margin-top:10px">
+              <li style="font-size:12.5px;color:var(--red);padding:2px 0">✕ 技术故障(序列化)也塞进业务异常</li>
+              <li style="font-size:12.5px;color:var(--red);padding:2px 0">✕ 全程 BERR_* 业务码,技术错也打业务码</li>
+              <li style="font-size:12.5px;color:var(--red);padding:2px 0">✕ catch(Exception) 太宽,吞掉本该单列的异常</li>
+            </ul>
+          </div>
+          <div class="col strong">
+            <h3>✅ A 版 · 同一句话 + instructions</h3>
+            <div class="codecard" style="margin-top:6px">
+              <div class="codeln good">// 缺 Accept-Language → 校验失败</div>
+              <div class="codeln good">throw new ValidationException(BERR_2xxxx);</div>
+              <div class="codeln">try { ... 调 service ... }</div>
+              <div class="codeln good">catch (JsonProcessingException e) { // technical</div>
+              <div class="codeln good">  throw new TechnicalException(TERR_3xxxx);</div>
+              <div class="codeln">}</div>
+              <div class="codeln good">catch (BusinessException e) { throw e; } // 业务原样抛</div>
+              <div class="codeln good">catch (RuntimeException e) {  // 收窄兜底</div>
+              <div class="codeln good">  throw new TechnicalException(TERR_3xxxx);</div>
+              <div class="codeln">}</div>
+            </div>
+            <ul style="list-style:none;margin-top:10px">
+              <li style="font-size:12.5px;color:var(--green);padding:2px 0">✓ 缺请求头 → ValidationException(校验语义)</li>
+              <li style="font-size:12.5px;color:var(--green);padding:2px 0">✓ 技术故障 → TechnicalException + TERR_* 技术码</li>
+              <li style="font-size:12.5px;color:var(--green);padding:2px 0">✓ 业务异常先单独抛,剩下的运行时异常才兜底</li>
+            </ul>
+          </div>
+        </div>
+        <div class="takeaway">它不是补了个 try-catch 骨架——<b>它读懂了团队契约:异常分类 → 错误码族(BERR 业务 / TERR 技术)→ 全局处理器怎么兜,全对上了。</b>同事的 prompt 只有一句,差别主要来自仓库里那个文件。<span class="note" style="display:block;margin-top:6px">(示例错误码 / 类名已泛化,非真实命名)</span></div>
       </section>
 
-      <!-- 6 -->
+      <!-- 6 · 先写计划 -->
       <section class="slide">
-        <div class="eyebrow">往后看</div>
-        <h2>从一个文件,到部门的 AI 资产</h2>
-        <div class="road">
-          <div class="phase now"><div class="tag">现在</div><div><div class="pt">① 一个 repo 证明种子有用</div><div class="pd">建文件 + 跑通 A/B 对照,拿到"5 处→0 处"的证据</div></div></div>
-          <div class="phase"><div class="tag">本周</div><div><div class="pt">② 推广到各自的项目</div><div class="pd">每人给自己的 repo 建一份,前后端用 applyTo 路径隔离</div></div></div>
-          <div class="phase future"><div class="tag">之后</div><div><div class="pt">③ 团队共享记忆(报文 / 术语 / 规范)</div><div class="pd">进 Git、走评审,一个人踩的坑变成全员 AI 的背景知识</div></div></div>
-          <div class="phase future"><div class="tag">未来</div><div><div class="pt">④ 内部 AI 平台:自动注入 + 检索这份记忆</div><div class="pd">网关每次自动喂、按需检索;新人导入即拥有团队经验</div></div></div>
+        <div class="eyebrow">带 Agent · 第一招</div>
+        <h2>任何任务,先让它列计划,你点头了再动手</h2>
+        <p class="lead">Agent 最容易翻车的,是一上来就改一大片。<span class="hl">除了一行小改,先让它把"要改哪、改成啥"列出来,你确认边界后再放它写</span>——这份计划不只给你看,更是它给自己画的执行地图。</p>
+        <div class="cmp" style="margin-top:18px">
+          <div class="col strong">
+            <h3>直接抄这句</h3>
+            <p style="font-size:13.5px;color:#333;margin-top:8px;line-height:1.7">"请<b>先不要改代码</b>。基于当前项目,为这个需求生成一份计划,说清:现在是怎么工作的 / 要改哪些文件 / 推荐怎么改 / 哪里不建议动 / 风险点 / 怎么测 / 验收清单。<b>等我确认后再开始。</b>"</p>
+            <div class="note" style="margin-top:12px">复杂任务(重构、选型)再进一步:先让它规划"怎么产出这个方案",逼它先拆问题,别一上来甩一篇看着完整其实很浅的文档。</div>
+          </div>
+          <div class="col">
+            <h3>一份计划该有的几段</h3>
+            <ul>
+              <li>目标(一句话)</li>
+              <li>现状 / 改完应该是什么样</li>
+              <li>要先读哪些文件</li>
+              <li>预计改哪些文件</li>
+              <li>约束(别破坏什么、别引入什么)</li>
+              <li>分步骤 + 测试方案</li>
+              <li>验收清单 + 风险</li>
+            </ul>
+          </div>
         </div>
-        <div class="note">关键顺序:别一上来搭平台。先用一个 repo 证明有用,别人才愿意用,平台才有意义。</div>
+        <div class="takeaway">确认计划 = 把"你脑子里的边界"显式交给它。它照地图走,你审的是<span class="hl">一张地图,而不是几百行 diff</span>。</div>
+      </section>
+
+      <!-- 7 · 喂对上下文 -->
+      <section class="slide">
+        <div class="eyebrow">带 Agent · 第二招</div>
+        <h2>AI 不是不聪明,是不知道你在什么环境里干活</h2>
+        <p class="lead">把<span class="hl">报错原文 + 相关文件 + 约束</span>一次给够,比干说强十倍。Copilot 有专门的语法帮你挂上下文。</p>
+        <div class="cmp" style="margin-top:18px">
+          <div class="col">
+            <h3>挂上下文的语法</h3>
+            <ul>
+              <li><code>#文件名</code> —— 把某个具体文件挂进来</li>
+              <li><code>#codebase</code> —— 让它在全项目里语义检索</li>
+              <li><code>#selection</code> —— 选中一段代码再问</li>
+              <li>把文件直接拖进 chat 也算</li>
+            </ul>
+            <div class="note" style="margin-top:10px">⚠ 不同版本 / 企业策略下能用的语法不一样(<code>@workspace</code> 多用于 Ask 聊天)——<b>以你 IDE 里实际显示的为准,演示前先在自己机器上试一遍</b>。</div>
+          </div>
+          <div class="col strong">
+            <h3>接陌生模块 · 两步走</h3>
+            <p style="font-size:13.5px;color:#333;margin-top:8px;line-height:1.7"><b>① 先问全局:</b>这项目入口在哪、核心模块、数据流、鉴权在哪、怎么跑测试、改某功能要先看哪些文件?</p>
+            <p style="font-size:13.5px;color:#333;line-height:1.7"><b>② 再扒调用链:</b>把某个方法从接口层 → service → 数据层的调用链列出来、标每层职责——<b>然后再让它出改动计划</b>。</p>
+          </div>
+        </div>
+        <div class="takeaway">一个反直觉的点:<b>脱敏之后</b>,把原始的纪要 / 报错直接丢给它自己抽重点,你提前总结反而会丢信息。(原始日志常带敏感字段,先做字段级裁剪再贴,别整段甩。)</div>
+      </section>
+
+      <!-- 8 · 验证闭环 -->
+      <section class="slide">
+        <div class="eyebrow">带 Agent · 第三招</div>
+        <h2>没测试,就别信 AI 的改动</h2>
+        <p class="lead">这就是"行动闭环"落地:<span class="hl">让它自己跑编译 / 单测 → 失败把报错贴回去 → 自己修到通过</span>,再交给你。交之前,还能让它先当审稿人审一遍自己。</p>
+        <div class="cmp" style="margin-top:16px">
+          <div class="col strong">
+            <h3>① 提交前 · 让它审自己的 diff</h3>
+            <p style="font-size:13px;color:#333;margin-top:8px;line-height:1.6">"审查你刚才的改动:符合需求吗 / 改大了吗 / 破坏接口没 / 漏了边界吗 / 缺测试吗 / 有没有安全问题 / 有没有更小的写法。<b>只列问题,先别改。</b>"</p>
+            <div class="note" style="margin-top:8px">看完再说:"只修我确认的这几条,别顺手重构。"</div>
+          </div>
+          <div class="col">
+            <h3>② 补测试(安全带)</h3>
+            <p style="font-size:13px;color:#333;margin-top:8px;line-height:1.6">"给这段改动补单测,覆盖:正常 / 异常 / 边界 / 鉴权失败,再加一条防这个 bug 复发的回归测试。"</p>
+          </div>
+        </div>
+        <div class="takeaway"><b>两条警告:</b>① "让它自己跑"只限受控命令(编译 / 单测),仍走确认或沙箱,<b>不是放开 shell 自动执行</b>。② 测试变绿 ≠ 改对了——它可能为了过测试去改测试 / 吞异常,你仍要看它<b>是怎么过的</b>。</div>
+      </section>
+
+      <!-- 9 · prompt files -->
+      <section class="slide">
+        <div class="eyebrow">带 Agent · 第四招 · 最大增量</div>
+        <h2>一个 prompt 用过两次,就该存成团队命令</h2>
+        <p class="lead">存成 <code>.github/prompts/*.prompt.md</code>,在 Chat 里敲 <code>/名字</code> 就能调。<span class="hl">一个人调好的 prompt,变成全员一句话能用的命令</span>——新人不用从零学怎么组织复杂 prompt(但仍要看懂、会审它的输出)。</p>
+        <div class="file">
+          <div class="fh">.github/prompts/bugfix-plan.prompt.md　·　调用:在 Chat 输入 /bugfix-plan</div>
+          <pre><span class="cm">---
+description: 排查一个 bug,先给修复计划(不直接改码)
+mode: agent
+---</span>
+你是资深后端。针对我描述的 bug:
+<span class="sect">1.</span> 复述你对这个 bug 的理解
+<span class="sect">2.</span> 用 #codebase 定位相关文件并列出
+<span class="sect">3.</span> 给根因假设(可多个,标可能性)
+<span class="sect">4.</span> 推荐修复方案 + 不建议动的地方
+<span class="sect">5.</span> 风险点 + 测试方案(正常/异常/边界+回归)
+<span class="sect">6.</span> 验收清单,等我确认后再改
+
+<span class="sect">## 规矩</span>
+- 最小改动,别顺手重构;不引入新依赖先问
+- 保持现有接口签名不变
+- 日志 / 异常 / 错误码对齐 copilot-instructions.md</pre>
+        </div>
+        <div class="note">团队 prompt 库长这样:<code>explain-module</code> · <code>bugfix-plan</code> · <code>generate-tests</code> · <code>review-api</code> · <code>pr-description</code>——每个都是一条 <code>/命令</code>。(字段名随 VS Code 版本,新版用 <code>agent:</code>,以你环境为准。)
+        <br><b>⚠ prompt files / instructions 也是团队资产:</b>进 Git 前同样适用脱敏红线,含内部类名 / 错误码 / 内网地址的,别进可外发的仓库。</div>
+      </section>
+
+      <!-- 10 · 人收口 + 红线 -->
+      <section class="slide">
+        <div class="eyebrow">带 Agent · 收口</div>
+        <h2>AI 负责 volume,人负责 signal——还有几条红线</h2>
+        <div class="grid2" style="margin-top:16px">
+          <div class="panel">
+            <div class="cap">人把关 · 按"它最可能编的地方"优先查</div>
+            <div class="rule"><span class="chk">1</span><span>具体<b>方法签名</b>——它会自信地调一个不存在的方法 / 参数对不上</span></div>
+            <div class="rule"><span class="chk">2</span><span><b>枚举 / 常量值</b>——错误码、状态码、配置 key 最常被编</span></div>
+            <div class="rule"><span class="chk">3</span><span><b>file:line 引用</b>——它给的"出处"可能是假的,点开核</span></div>
+            <div class="rule"><span class="chk">✓</span><span>含糊的<b>打回去要出处</b>:"这结论基于哪个文件哪行?"</span></div>
+          </div>
+          <div class="panel">
+            <div class="cap">企业红线 · 个人可 YOLO,企业必须 Guardrail</div>
+            <div class="rule"><span class="chk">读</span><span>放宽,但<b>读放宽 ≠ 数据放宽</b>:模型若会出域,源码 / 日志同样受脱敏与数据分级约束</span></div>
+            <div class="rule"><span class="chk">写</span><span>必须 review;<b>命令</b>必须确认</span></div>
+            <div class="rule" style="color:var(--red)"><span class="chk" style="color:var(--red)">禁</span><span>删库 / 密钥 / 碰生产——一律禁</span></div>
+          </div>
+        </div>
+        <div class="dont" style="margin-top:14px"><b>脱敏硬红线(不是建议):</b><span>手机号 · 卡号 · 账号 · 姓名 · 密钥 · 连接串 · 内网地址</span><br><b>对外 / 上 Confluence 再去掉:</b><span>内部包名 · 仓库名 · 雇主标识 · SDK 类名 / 错误码族等系统指纹</span></div>
+        <div class="note">agent / MCP / 自动执行 / 模型选择,都可能被公司 policy 直接关掉——以你内网<b>实际能用的</b>为准,别照搬个人账号的体验。</div>
+      </section>
+
+      <!-- 11 · 落地:八步 + 成熟度 -->
+      <section class="slide">
+        <div class="eyebrow">落地</div>
+        <h2>把今天的招串成一条流</h2>
+        <p class="lead">真正的效率提升来自<span class="hl">工作流</span>,不是某一句神奇 prompt。</p>
+        <div class="steps" style="margin-top:14px">
+          <div class="step"><div class="n">1</div><div><div class="st">收集</div><div class="sd">需求 / 报错 / 相关材料(脱敏后)收齐</div></div></div>
+          <div class="step"><div class="n">2</div><div><div class="st">计划</div><div class="sd">先出计划,别直接写码</div></div></div>
+          <div class="step"><div class="n">3</div><div><div class="st">对齐</div><div class="sd">你确认计划边界,再放它动手</div></div></div>
+          <div class="step"><div class="n">4</div><div><div class="st">小步改</div><div class="sd">喂对上下文,小步迭代</div></div></div>
+          <div class="step"><div class="n">5</div><div><div class="st">验证</div><div class="sd">自跑测试,失败贴报错自修</div></div></div>
+          <div class="step"><div class="n">6</div><div><div class="st">自查 + 人审</div><div class="sd">它审自己的 diff,你按优先级把关</div></div></div>
+          <div class="step"><div class="n">7</div><div><div class="st">PR</div><div class="sd">让它写清改了什么、为什么、怎么测的</div></div></div>
+          <div class="step"><div class="n">8</div><div><div class="st">沉淀</div><div class="sd">好用的沉回 prompt files / instructions</div></div></div>
+        </div>
+        <div class="takeaway" style="margin-top:18px"><b>成熟度:</b>L1 会问 Copilot → <span class="hl">L2 会用它做任务(计划 + 改 + 测 + 审,多数团队的目标)</span> → L3 完整闭环(高级;并行多 agent 在内网多被 policy 限制,别一上来就追求)。</div>
       </section>
 
       <!-- 7 -->
@@ -318,7 +493,7 @@
 
 <script>
 /* ---------- 章节导航 ---------- */
-var titles=["总纲 · 差距在脚手架","两类工具 · 补全 vs Agent","现场证明 · 5 → 0","动手 · 写一个文件","周一三步","路线图","收集 · 给我真实例子"];
+var titles=["总纲 · 四要素两幕","用法 · 补全 vs Agent","热身 · 记忆 5→0","记忆 · 一个文件","真实案例 · 异常体系","带 Agent · 先写计划","带 Agent · 喂对上下文","带 Agent · 验证+自查","带 Agent · 复用命令","收口 · 人把关+红线","落地 · 八步+成熟度","收集 · 给我真实例子"];
 var slides=document.querySelectorAll('.slide');
 var cur=0;
 var nav=document.getElementById('navlist'),dots=document.getElementById('dots');
